@@ -172,6 +172,20 @@
   }
   .hint-text{color:var(--sub);font-size:13px;margin:8px 0 0}
 
+  /* ---------- Zoom caption API ---------- */
+  .zoom-label{font-size:12.5px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px}
+  .zoom-token-row{display:flex;gap:8px;flex-wrap:wrap}
+  .zoom-token-row input{
+    flex:1 1 260px;min-width:0;border:1.5px solid var(--line);border-radius:12px;
+    background:transparent;padding:11px 12px;min-height:48px;
+  }
+  .zoom-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .zoom-row .dir-label{font-size:13px;font-weight:800;color:var(--sub)}
+  .zoom-status{font-weight:600;margin:10px 0 0;color:var(--sub);overflow-wrap:anywhere}
+  .zoom-status.ok{color:var(--good)}
+  .zoom-status.err{color:var(--bad)}
+  .zoom-steps{margin:8px 0 0;padding-left:1.4em;color:var(--sub);font-size:14px;display:grid;gap:6px}
+
   .history{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .history li{border:1px solid var(--line);border-radius:12px;padding:11px 13px}
   .history .meta{display:flex;gap:8px;align-items:center;color:var(--sub);font-size:12.5px;font-weight:700;flex-wrap:wrap}
@@ -356,6 +370,41 @@
     <p class="hint-text" id="manualHint">マイクが使えないときや、固有名詞を確認したいときにどうぞ。</p>
   </section>
 
+  <!-- Zoom caption API -->
+  <section class="card">
+    <h2 id="zoomTitle">Zoom字幕API送信</h2>
+    <p class="hint-text" id="zoomDesc" style="margin:0 0 10px">Zoomの手動字幕APIトークン（字幕URL）を貼ると、翻訳結果をZoom参加者全員の字幕欄へ自動送信します。グリーンバック表示中も送信は続きます。トークンはこのタブ内だけに保持され、再読み込みで消えます。</p>
+    <label class="zoom-label" for="zoomToken" id="zoomTokenLabel">APIトークン（字幕URL）</label>
+    <div class="zoom-token-row">
+      <input type="password" id="zoomToken" autocomplete="off" spellcheck="false" placeholder="https://wmcc.zoom.us/closedcaption?id=… を貼り付け">
+      <button type="button" class="small-btn" id="zoomShowBtn">表示</button>
+      <button type="button" class="small-btn" id="zoomClearBtn">消去</button>
+    </div>
+    <div class="zoom-row">
+      <span class="dir-label" id="zoomModeLabel">送る内容</span>
+      <div class="seg" role="group" aria-label="送る内容" id="zoomModeSeg">
+        <button type="button" data-zoom-mode="both" id="zoomModeBothBtn" aria-pressed="true">対訳（原文＋訳文）</button>
+        <button type="button" data-zoom-mode="translation" id="zoomModeTranslationBtn" aria-pressed="false">訳文のみ</button>
+        <button type="button" data-zoom-mode="original" id="zoomModeOriginalBtn" aria-pressed="false">原文のみ</button>
+      </div>
+    </div>
+    <div class="zoom-row">
+      <button type="button" class="toggle" id="zoomToggle" aria-pressed="false">Zoomへ送信：OFF</button>
+      <button type="button" class="small-btn" id="zoomTestBtn">テスト送信</button>
+      <button type="button" class="small-btn" id="zoomLatestBtn">直近の訳文を送信</button>
+    </div>
+    <p class="zoom-status" id="zoomStatus" aria-live="polite"></p>
+    <details style="margin-top:10px">
+      <summary id="zoomStepsTitle">Zoom側の準備（ホスト）— 初めての方は開いてください</summary>
+      <ol class="zoom-steps">
+        <li id="zoomStep1">初回のみ：zoom.usの「設定 → ミーティング → ミーティング内（詳細）」で「手動字幕」をオンにし、「字幕APIトークンを使用して、サードパーティの字幕サービスと統合できるようにする」にチェックを入れます（組織アカウントでは管理者設定が必要な場合があります）。</li>
+        <li id="zoomStep2">会議を開始し、ホストまたは共同ホストが「字幕を表示」の横の矢印 →「手動字幕を設定」→「APIトークンをコピー」を押します。</li>
+        <li id="zoomStep3">コピーしたURLを上に貼り、「テスト送信」で字幕が出ることを確認してから「Zoomへ送信：ON」にし、マイクを開始します。参加者はZoomで「字幕を表示」をオンにしてください。</li>
+      </ol>
+      <p class="hint-text" id="zoomNote">トークンは会議ごとに発行されます。会議を再開した場合やブレイクアウトルームでは取り直してください。トークンを知っている人はその会議に字幕を送れるため、扱いに注意してください。手動字幕を有効にすると、Zoom標準の自動字幕・翻訳字幕とは併用できない場合があります。</p>
+    </details>
+  </section>
+
   <!-- history -->
   <section class="card">
     <h2><span id="historyTitle">履歴</span> <span class="count" id="historyCount">直近20件</span></h2>
@@ -406,6 +455,7 @@
       <li>訳が怪しかったら言い換えてもう一度。固有名詞は文字入力で確認すると確実です。</li>
       <li>スマホは机の真ん中に置き、話す人の方へ向けると拾いやすくなります。</li>
       <li>グリーンバック表示は、OBSのクロマキーフィルタやZoomのバーチャル背景合成で字幕を重ねるための表示です。先にマイクを開始してから切り替えると、緑背景に原文と訳文だけが出ます。画面クリック／タップで操作バー（文字サイズ・位置・終了）が出ます。</li>
+      <li>Zoom字幕API送信を使うと、OBSやグリーンバックなしで、Zoom参加者全員の字幕欄に対訳字幕を出せます。ホストがコピーしたAPIトークンを貼り、テスト送信で確認してから送信ONにしてください。</li>
     </ul>
   </section>
 
@@ -790,6 +840,12 @@ var overlayBarTimer = null;
 var overlayFullscreen = false;  /* overlay entered fullscreen itself */
 var interimText = "";           /* live partial original, mirrored on the overlay */
 var statusDesc = null, statusSubDesc = null, bannerDesc = null;
+var zoomOn = false;
+var zoomMode = "both";          /* both | translation | original */
+var zoomSeqNext = null;         /* 次に使うseq（トークンごとに初期化） */
+var zoomSeqToken = "";
+var zoomQueue = Promise.resolve();
+var zoomStatusDesc = null, zoomStatusKind = "";
 
 function $(id){return document.getElementById(id);}
 function allTerms(){
@@ -861,10 +917,35 @@ ja:{
     "同音誤変換は教会の文脈で自動補正します（例：生産→聖餐、精霊→聖霊、親権者→神権者、真剣→神権）。補正が違っていたら、訳文の下の「○○ → ○○ と補正」をタップすると取り消せます。補正ペアは用語集の下で追加・削除できます。",
     "訳が怪しかったら言い換えてもう一度。固有名詞は文字入力で確認すると確実です。",
     "スマホは机の真ん中に置き、話す人の方へ向けると拾いやすくなります。",
-    "グリーンバック表示は、OBSのクロマキーフィルタやZoomのバーチャル背景合成で字幕を重ねるための表示です。先にマイクを開始してから切り替えると、緑背景に原文と訳文だけが出ます。画面クリック／タップで操作バー（文字サイズ・位置・終了）が出ます。"
+    "グリーンバック表示は、OBSのクロマキーフィルタやZoomのバーチャル背景合成で字幕を重ねるための表示です。先にマイクを開始してから切り替えると、緑背景に原文と訳文だけが出ます。画面クリック／タップで操作バー（文字サイズ・位置・終了）が出ます。",
+    "Zoom字幕API送信を使うと、OBSやグリーンバックなしで、Zoom参加者全員の字幕欄に対訳字幕を出せます。ホストがコピーしたAPIトークンを貼り、テスト送信で確認してから送信ONにしてください。"
   ],
   footerNavLabel:"関連リンク", linkGoogle:"Google翻訳（Androidアプリ）", linkChurch:"教会公式サイト（言語一覧）",
-  footerNote:"音声認識はブラウザ標準機能（Web Speech API）、翻訳は MyMemory Translation API（上限時は予備の翻訳先へ自動切替）を使います。Chrome推奨。読み上げ中は誤って拾わないよう認識を一時停止します。",
+  footerNote:"音声認識はブラウザ標準機能（Web Speech API）、翻訳は MyMemory Translation API（上限時は予備の翻訳先へ自動切替）を使います。Chrome推奨。読み上げ中は誤って拾わないよう認識を一時停止します。Zoom字幕API送信は、貼り付けた字幕URLへブラウザから直接POSTします。",
+  zoomTitle:"Zoom字幕API送信",
+  zoomDesc:"Zoomの手動字幕APIトークン（字幕URL）を貼ると、翻訳結果をZoom参加者全員の字幕欄へ自動送信します。グリーンバック表示中も送信は続きます。トークンはこのタブ内だけに保持され、再読み込みで消えます。",
+  zoomTokenLabel:"APIトークン（字幕URL）",
+  zoomTokenPlaceholder:"https://wmcc.zoom.us/closedcaption?id=… を貼り付け",
+  zoomShow:"表示", zoomHide:"隠す", zoomClear:"消去",
+  zoomModeLabel:"送る内容",
+  zoomModeBoth:"対訳（原文＋訳文）", zoomModeTranslation:"訳文のみ", zoomModeOriginal:"原文のみ",
+  zoomSendOn:"Zoomへ送信：ON", zoomSendOff:"Zoomへ送信：OFF",
+  zoomTest:"テスト送信", zoomSendLatest:"直近の訳文を送信",
+  zoomTestText:"【テスト】字幕API送信のテストです\nCaption API test",
+  zoomStatusIdle:"トークンを貼って「テスト送信」でZoom側に字幕が出るか確認してください。",
+  zoomStatusReady:"送信ON：翻訳結果をZoom字幕へ送ります。",
+  zoomStatusOff:"送信OFFにしました。",
+  zoomStatusTokenChanged:"トークンが変更されたため、送信をOFFにしました。テスト送信で確認してからONにしてください。",
+  zoomStatusInvalid:"トークンの形式が正しくありません。Zoomでコピーした字幕URL（closedcaption…）をそのまま貼ってください。",
+  zoomStatusSending:"Zoomへ送信中…（seq {seq}）",
+  zoomStatusSent:"{time} に送信しました（seq {seq}）。ブラウザではZoomの応答を読めないため、Zoom側の字幕表示で確認してください。",
+  zoomStatusFailed:"送信できませんでした（通信エラー）。接続とトークンを確認し、テスト送信で再確認してください。",
+  zoomStatusNoLatest:"送信できる訳文がまだありません。先に翻訳してください。",
+  zoomStepsTitle:"Zoom側の準備（ホスト）— 初めての方は開いてください",
+  zoomStep1:"初回のみ：zoom.usの「設定 → ミーティング → ミーティング内（詳細）」で「手動字幕」をオンにし、「字幕APIトークンを使用して、サードパーティの字幕サービスと統合できるようにする」にチェックを入れます（組織アカウントでは管理者設定が必要な場合があります）。",
+  zoomStep2:"会議を開始し、ホストまたは共同ホストが「字幕を表示」の横の矢印 →「手動字幕を設定」→「APIトークンをコピー」を押します。",
+  zoomStep3:"コピーしたURLを上に貼り、「テスト送信」で字幕が出ることを確認してから「Zoomへ送信：ON」にし、マイクを開始します。参加者はZoomで「字幕を表示」をオンにしてください。",
+  zoomNote:"トークンは会議ごとに発行されます。会議を再開した場合やブレイクアウトルームでは取り直してください。トークンを知っている人はその会議に字幕を送れるため、扱いに注意してください。手動字幕を有効にすると、Zoom標準の自動字幕・翻訳字幕とは併用できない場合があります。",
   translating:"翻訳中…",
   translateFailed:"翻訳に失敗しました（{err}）。原文のみ表示しています。通信環境を確認して、もう一度お試しください。",
   errLimit:"翻訳APIの上限", errEmpty:"翻訳結果が空です",
@@ -951,10 +1032,35 @@ en:{
     "Homophone mishearings are corrected automatically in the church context (e.g. 生産 → 聖餐, 精霊 → 聖霊, 親権者 → 神権者, 真剣 → 神権). If a correction is wrong, tap the 「Corrected ○○ → ○○」 chip under the translation to undo it. Correction pairs can be added or removed below the glossary.",
     "If a translation looks off, rephrase and try again. For proper nouns, typing is the most reliable way to check.",
     "Place the phone in the middle of the table, facing the speaker, so it picks up voices more easily.",
-    "The green-screen display is for overlaying captions with an OBS chroma-key filter or a Zoom virtual background. Start the microphone first, then switch: only the original text and its translation appear on the green background. Click or tap the screen for the control bar (text size, position, close)."
+    "The green-screen display is for overlaying captions with an OBS chroma-key filter or a Zoom virtual background. Start the microphone first, then switch: only the original text and its translation appear on the green background. Click or tap the screen for the control bar (text size, position, close).",
+    "Sending captions through the Zoom Caption API puts bilingual captions in every participant's caption area, with no OBS or green screen. Paste the API token copied by the host, verify with a test caption, then turn sending ON."
   ],
   footerNavLabel:"Related links", linkGoogle:"Google Translate (Android app)", linkChurch:"Official Church website (language list)",
-  footerNote:"Speech recognition uses the browser's built-in Web Speech API, and translation uses the MyMemory Translation API (switching automatically to a backup service at its limit). Chrome recommended. Recognition pauses while reading aloud so it does not pick up its own voice.",
+  footerNote:"Speech recognition uses the browser's built-in Web Speech API, and translation uses the MyMemory Translation API (switching automatically to a backup service at its limit). Chrome recommended. Recognition pauses while reading aloud so it does not pick up its own voice. Zoom caption sending POSTs directly from the browser to the caption URL you paste.",
+  zoomTitle:"Send captions to Zoom (Caption API)",
+  zoomDesc:"Paste Zoom's manual-caption API token (caption URL) and each translation is sent automatically to the caption area of every Zoom participant. Sending continues while the green-screen display is on. The token is kept only in this tab and is cleared on reload.",
+  zoomTokenLabel:"API token (caption URL)",
+  zoomTokenPlaceholder:"Paste https://wmcc.zoom.us/closedcaption?id=…",
+  zoomShow:"Show", zoomHide:"Hide", zoomClear:"Clear",
+  zoomModeLabel:"What to send",
+  zoomModeBoth:"Both (original + translation)", zoomModeTranslation:"Translation only", zoomModeOriginal:"Original only",
+  zoomSendOn:"Send to Zoom: ON", zoomSendOff:"Send to Zoom: OFF",
+  zoomTest:"Send test caption", zoomSendLatest:"Send latest translation",
+  zoomTestText:"[Test] Caption API test\n【テスト】字幕API送信のテストです",
+  zoomStatusIdle:"Paste the token and use “Send test caption” to check that captions appear in Zoom.",
+  zoomStatusReady:"Sending ON: translations will be sent to Zoom captions.",
+  zoomStatusOff:"Sending turned OFF.",
+  zoomStatusTokenChanged:"The token changed, so sending was turned OFF. Check with a test caption, then turn it ON again.",
+  zoomStatusInvalid:"That token does not look right. Paste the caption URL copied from Zoom (closedcaption…) exactly as copied.",
+  zoomStatusSending:"Sending to Zoom… (seq {seq})",
+  zoomStatusSent:"Sent at {time} (seq {seq}). The browser cannot read Zoom's response, so please confirm in Zoom's caption display.",
+  zoomStatusFailed:"Could not send (network error). Check your connection and the token, then try a test caption again.",
+  zoomStatusNoLatest:"There is no translation to send yet. Translate something first.",
+  zoomStepsTitle:"Zoom setup (host) — open this the first time",
+  zoomStep1:"One-time setup: on zoom.us, under Settings → Meeting → In Meeting (Advanced), turn on Manual captions and check “Allow use of caption API Token to integrate with 3rd-party Closed Captioning services” (an organization account may need an admin setting).",
+  zoomStep2:"Start the meeting. The host or co-host clicks the arrow next to Show Captions → Set up manual captioner → Copy the API token.",
+  zoomStep3:"Paste the copied URL above, confirm captions appear with “Send test caption”, then turn “Send to Zoom” ON and start the microphone. Participants should turn on Show Captions in Zoom.",
+  zoomNote:"A token is issued per meeting. Copy a new one if the meeting is restarted or for a breakout room. Anyone who knows the token can send captions to that meeting, so handle it with care. Enabling manual captions may prevent using Zoom's built-in automatic or translated captions at the same time.",
   translating:"Translating…",
   translateFailed:"Translation failed ({err}). Showing the original text only. Check your connection and try again.",
   errLimit:"translation API limit reached", errEmpty:"empty translation result",
@@ -1141,6 +1247,7 @@ function applyI18n(){
   $("manualText").placeholder = tr("manualPlaceholder");
   $("manualBtn").textContent = tr("manualBtn");
   $("manualHint").textContent = tr("manualHint");
+  renderZoomUI();
   $("historyTitle").textContent = tr("historyTitle");
   $("historyCount").textContent = tr("historyCount");
   $("historyEmpty").textContent = tr("historyEmpty");
@@ -1468,6 +1575,7 @@ function showResult(src, tgt, original, translation, used, errorMsg, corrections
       S("nextListenAuto",{lang:R(langName(autoNext))}));
   }
   addHistory(src, tgt, original, translation);
+  if(zoomOn && !errorMsg) sendZoomCaption(original, translation);
   if(ttsOn && !errorMsg) speak(translation, tgt);
 }
 
@@ -1776,6 +1884,177 @@ $("manualBtn").addEventListener("click", function(){
 });
 $("manualText").addEventListener("keydown", function(ev){
   if(ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) $("manualBtn").click();
+});
+
+/* ---------- Zoom字幕API送信 ----------
+   Zoomの手動字幕APIトークン（字幕URL）に seq を付けて text/plain でPOSTする。
+   ZoomはCORS応答を返さないため、ブラウザからは no-cors の単純リクエストで
+   送る（リクエスト自体は届くが、成否の応答は読めない）。
+   seqは送信ごとに1ずつ増やす。同じseqの再送は403になるため、ページ再読み込みや
+   別ツールとの重複を避けるよう、開始値は時刻由来の大きな値にする。 */
+zoomStatusDesc = S("zoomStatusIdle");
+function setZoomStatus(desc, kind){
+  zoomStatusDesc = desc;
+  zoomStatusKind = kind || "";
+  renderZoomStatus();
+}
+function renderZoomStatus(){
+  var el = $("zoomStatus");
+  el.textContent = resolveDesc(zoomStatusDesc);
+  el.className = "zoom-status" + (zoomStatusKind ? " " + zoomStatusKind : "");
+}
+function renderZoomUI(){
+  $("zoomTitle").textContent = tr("zoomTitle");
+  $("zoomDesc").textContent = tr("zoomDesc");
+  $("zoomTokenLabel").textContent = tr("zoomTokenLabel");
+  $("zoomToken").placeholder = tr("zoomTokenPlaceholder");
+  $("zoomToken").setAttribute("aria-label", tr("zoomTokenLabel"));
+  $("zoomShowBtn").textContent = tr($("zoomToken").type === "password" ? "zoomShow" : "zoomHide");
+  $("zoomClearBtn").textContent = tr("zoomClear");
+  $("zoomModeLabel").textContent = tr("zoomModeLabel");
+  $("zoomModeSeg").setAttribute("aria-label", tr("zoomModeLabel"));
+  $("zoomModeBothBtn").textContent = tr("zoomModeBoth");
+  $("zoomModeTranslationBtn").textContent = tr("zoomModeTranslation");
+  $("zoomModeOriginalBtn").textContent = tr("zoomModeOriginal");
+  document.querySelectorAll("#zoomModeSeg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-zoom-mode") === zoomMode ? "true" : "false");
+  });
+  $("zoomToggle").textContent = tr(zoomOn ? "zoomSendOn" : "zoomSendOff");
+  $("zoomToggle").setAttribute("aria-pressed", zoomOn ? "true" : "false");
+  $("zoomTestBtn").textContent = tr("zoomTest");
+  $("zoomLatestBtn").textContent = tr("zoomSendLatest");
+  $("zoomStepsTitle").textContent = tr("zoomStepsTitle");
+  $("zoomStep1").textContent = tr("zoomStep1");
+  $("zoomStep2").textContent = tr("zoomStep2");
+  $("zoomStep3").textContent = tr("zoomStep3");
+  $("zoomNote").textContent = tr("zoomNote");
+  renderZoomStatus();
+}
+function validZoomToken(raw){
+  if(!raw || /\s/.test(raw)) return false;
+  var u;
+  try{ u = new URL(raw); }catch(e){ return false; }
+  if(u.protocol !== "https:") return false;
+  if(!/(^|\.)zoom\.us$/.test(u.hostname) && !/(^|\.)zoomgov\.com$/.test(u.hostname)) return false;
+  if(u.pathname.indexOf("closedcaption") === -1) return false;
+  return !!(u.searchParams.get("id") && u.searchParams.get("signature"));
+}
+function buildZoomUrl(raw, seq){
+  /* 署名対象パラメータの表記を変えないよう、文字列のまま seq だけ付け替える */
+  var url = raw
+    .replace(/([?&])(seq|lang)=[^&]*/g, "$1")
+    .replace(/\?&/g, "?")
+    .replace(/&&+/g, "&")
+    .replace(/[?&]$/, "");
+  return url + (url.indexOf("?") === -1 ? "?" : "&") + "seq=" + seq;
+}
+function postZoomCaption(url, text, attempt){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 4000) : null;
+  return fetch(url, {
+    method: "POST",
+    mode: "no-cors",
+    credentials: "omit",
+    cache: "no-store",
+    referrerPolicy: "no-referrer",
+    keepalive: true,
+    headers: {"Content-Type": "text/plain"},
+    body: text,
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(){
+    if(timer) clearTimeout(timer);
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    if(attempt >= 2) throw err;
+    /* Zoom推奨のランダム指数バックオフ。再試行ではseqを増やさない */
+    var wait = Math.random() * (attempt === 0 ? 100 : 200);
+    return new Promise(function(resolve){ setTimeout(resolve, wait); })
+      .then(function(){ return postZoomCaption(url, text, attempt + 1); });
+  });
+}
+function enqueueZoomSend(text){
+  var raw = $("zoomToken").value.trim();
+  if(!validZoomToken(raw)){
+    setZoomStatus(S("zoomStatusInvalid"), "err");
+    $("zoomToken").focus({preventScroll:true});
+    return Promise.resolve(false);
+  }
+  if(zoomSeqToken !== raw){
+    zoomSeqToken = raw;
+    zoomSeqNext = Math.floor(Date.now() / 1000) % 100000000;
+  }
+  var seq = zoomSeqNext++;
+  var url = buildZoomUrl(raw, seq);
+  setZoomStatus(S("zoomStatusSending", {seq: seq}));
+  zoomQueue = zoomQueue.then(function(){
+    return postZoomCaption(url, text, 0);
+  }).then(function(){
+    setZoomStatus(S("zoomStatusSent", {
+      time: R(new Date().toLocaleTimeString(langObj(uiLang).tts,
+        {hour:"2-digit", minute:"2-digit", second:"2-digit"})),
+      seq: seq
+    }), "ok");
+    return true;
+  }).catch(function(){
+    setZoomStatus(S("zoomStatusFailed"), "err");
+    return false;
+  });
+  return zoomQueue;
+}
+function zoomCaptionText(original, translation){
+  var text;
+  if(zoomMode === "translation" || original === translation) text = translation;
+  else if(zoomMode === "original") text = original;
+  else text = original + "\n" + translation;
+  return text + "\n";
+}
+function sendZoomCaption(original, translation){
+  return enqueueZoomSend(zoomCaptionText(original, translation));
+}
+$("zoomToken").addEventListener("input", function(){
+  if(zoomOn){
+    zoomOn = false;
+    renderZoomUI();
+    setZoomStatus(S("zoomStatusTokenChanged"), "err");
+  }
+});
+$("zoomShowBtn").addEventListener("click", function(){
+  var input = $("zoomToken");
+  input.type = input.type === "password" ? "text" : "password";
+  renderZoomUI();
+});
+$("zoomClearBtn").addEventListener("click", function(){
+  $("zoomToken").value = "";
+  zoomOn = false;
+  renderZoomUI();
+  setZoomStatus(S("zoomStatusIdle"));
+  $("zoomToken").focus({preventScroll:true});
+});
+document.querySelectorAll("#zoomModeSeg button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    zoomMode = btn.getAttribute("data-zoom-mode");
+    renderZoomUI();
+  });
+});
+$("zoomToggle").addEventListener("click", function(){
+  if(!zoomOn && !validZoomToken($("zoomToken").value.trim())){
+    setZoomStatus(S("zoomStatusInvalid"), "err");
+    $("zoomToken").focus({preventScroll:true});
+    return;
+  }
+  zoomOn = !zoomOn;
+  renderZoomUI();
+  setZoomStatus(zoomOn ? S("zoomStatusReady") : S("zoomStatusOff"), zoomOn ? "ok" : "");
+});
+$("zoomTestBtn").addEventListener("click", function(){
+  enqueueZoomSend(tr("zoomTestText") + "\n");
+});
+$("zoomLatestBtn").addEventListener("click", function(){
+  if(!lastResult){
+    setZoomStatus(S("zoomStatusNoLatest"), "err");
+    return;
+  }
+  sendZoomCaption(lastResult.original, lastResult.translation);
 });
 
 /* ---------- 用語集UI ---------- */
