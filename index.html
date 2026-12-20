@@ -402,7 +402,7 @@
       <li>単語単体より短い文で言うと認識が安定します（「聖餐」より「聖餐を受けます」、「証」より「証を述べます」）。</li>
       <li>主語や助詞を省略しない。一文ごとに少し間を置くと区切りが正確になります。</li>
       <li>「聖餐（せいさん）」「証（あかし）」など教会用語は用語集で定訳に置き換えます（日本語⇄Englishペアのとき）。かなで聞き取れた場合も補正します（例：せいさんかい→聖餐会）。「日の栄」「月の栄」「星の栄」の省略形でも反応します。</li>
-      <li>同音誤変換は教会の文脈で自動補正します（例：生産→聖餐、精霊→聖霊、真剣→神権）。補正が違っていたら、訳文の下の「○○ → ○○ と補正」をタップすると取り消せます。補正ペアは用語集の下で追加・削除できます。</li>
+      <li>同音誤変換は教会の文脈で自動補正します（例：生産→聖餐、精霊→聖霊、親権者→神権者、真剣→神権）。補正が違っていたら、訳文の下の「○○ → ○○ と補正」をタップすると取り消せます。補正ペアは用語集の下で追加・削除できます。</li>
       <li>訳が怪しかったら言い換えてもう一度。固有名詞は文字入力で確認すると確実です。</li>
       <li>スマホは机の真ん中に置き、話す人の方へ向けると拾いやすくなります。</li>
       <li>グリーンバック表示は、OBSのクロマキーフィルタやZoomのバーチャル背景合成で字幕を重ねるための表示です。先にマイクを開始してから切り替えると、緑背景に原文と訳文だけが出ます。画面クリック／タップで操作バー（文字サイズ・位置・終了）が出ます。</li>
@@ -560,6 +560,10 @@ var BUILTIN = [
 ["悔い改め","repentance","くいあらため"],
 ["贖い","Atonement","あがない"],
 ["福音","gospel","ふくいん"],
+["メルキゼデク神権","Melchizedek Priesthood","めるきぜでくしんけん"],
+["アロン神権","Aaronic Priesthood","あろんしんけん"],
+["神権の鍵","priesthood keys","しんけんのかぎ"],
+["神権者","priesthood holder","しんけんしゃ"],
 ["神権","priesthood","しんけん"],
 ["ワード","ward","わーど"],
 ["ステーク","stake","すてーく"],
@@ -658,7 +662,17 @@ var CORRECTIONS_JA = [
 ["くいあらため","悔い改め",""],["食い改め","悔い改め","n"],
 ["あがない","贖い",""],["購い","贖い","n"],
 ["ふくいん","福音",""],["複員","福音","n"],["服員","福音","n"],
-["しんけん","神権",""],["真剣","神権","f:はがをへとでや"],["親権","神権","f:はがをへとでや"],["神拳","神権","n"],
+["しんけんしゃ","神権者",""],["親権者","神権者",""],["親権しゃ","神権者",""],
+["真剣者","神権者",""],["神拳者","神権者",""],
+["親権の鍵","神権の鍵",""],["真剣の鍵","神権の鍵",""],
+["親権の権能","神権の権能",""],["真剣の権能","神権の権能",""],
+["アロン親権","アロン神権",""],["アロン真剣","アロン神権",""],
+["メルキゼデク親権","メルキゼデク神権",""],["メルキゼデク真剣","メルキゼデク神権",""],
+["親権定員会","神権定員会",""],["真剣定員会","神権定員会",""],
+["親権会","神権会",""],["真剣会","神権会",""],
+["しんけん","神権",""],["真剣","神権","f:はがをへとでやも"],
+["親権","神権","f:はがをにへとでやかもの|~の行使,の喪失,の変更,の停止,の移転,の有無,の侵害"],
+["神拳","神権","n"],
 ["わーど","ワード","a"],
 ["すてーく","ステーク",""],["ステーキ大会","ステーク大会",""],["ステーキ会長","ステーク会長",""],["ステーキ","ステーク","a"],
 ["かんとく","監督",""],["感得","監督","n"],
@@ -844,7 +858,7 @@ ja:{
     "単語単体より短い文で言うと認識が安定します（「聖餐」より「聖餐を受けます」、「証」より「証を述べます」）。",
     "主語や助詞を省略しない。一文ごとに少し間を置くと区切りが正確になります。",
     "「聖餐（せいさん）」「証（あかし）」など教会用語は用語集で定訳に置き換えます（日本語⇄Englishペアのとき）。かなで聞き取れた場合も補正します（例：せいさんかい→聖餐会）。「日の栄」「月の栄」「星の栄」の省略形でも反応します。",
-    "同音誤変換は教会の文脈で自動補正します（例：生産→聖餐、精霊→聖霊、真剣→神権）。補正が違っていたら、訳文の下の「○○ → ○○ と補正」をタップすると取り消せます。補正ペアは用語集の下で追加・削除できます。",
+    "同音誤変換は教会の文脈で自動補正します（例：生産→聖餐、精霊→聖霊、親権者→神権者、真剣→神権）。補正が違っていたら、訳文の下の「○○ → ○○ と補正」をタップすると取り消せます。補正ペアは用語集の下で追加・削除できます。",
     "訳が怪しかったら言い換えてもう一度。固有名詞は文字入力で確認すると確実です。",
     "スマホは机の真ん中に置き、話す人の方へ向けると拾いやすくなります。",
     "グリーンバック表示は、OBSのクロマキーフィルタやZoomのバーチャル背景合成で字幕を重ねるための表示です。先にマイクを開始してから切り替えると、緑背景に原文と訳文だけが出ます。画面クリック／タップで操作バー（文字サイズ・位置・終了）が出ます。"
@@ -934,7 +948,7 @@ en:{
     "A short sentence is recognized more reliably than a single word (「聖餐を受けます」 rather than just 「聖餐」, 「証を述べます」 rather than just 「証」).",
     "Do not omit subjects or particles. Pausing briefly between sentences helps the recognizer segment them correctly.",
     "Church terms such as 「聖餐」 (seisan) and 「証」 (akashi) are replaced with their standard translations from the glossary (Japanese ⇄ English pair only). Kana mishearings are corrected too (e.g. せいさんかい → 聖餐会). The shortened forms 「日の栄」, 「月の栄」 and 「星の栄」 for the kingdoms of glory also work.",
-    "Homophone mishearings are corrected automatically in the church context (e.g. 生産 → 聖餐, 精霊 → 聖霊, 真剣 → 神権). If a correction is wrong, tap the 「Corrected ○○ → ○○」 chip under the translation to undo it. Correction pairs can be added or removed below the glossary.",
+    "Homophone mishearings are corrected automatically in the church context (e.g. 生産 → 聖餐, 精霊 → 聖霊, 親権者 → 神権者, 真剣 → 神権). If a correction is wrong, tap the 「Corrected ○○ → ○○」 chip under the translation to undo it. Correction pairs can be added or removed below the glossary.",
     "If a translation looks off, rephrase and try again. For proper nouns, typing is the most reliable way to check.",
     "Place the phone in the middle of the table, facing the speaker, so it picks up voices more easily.",
     "The green-screen display is for overlaying captions with an OBS chroma-key filter or a Zoom virtual background. Start the microphone first, then switch: only the original text and its translation appear on the green background. Click or tap the screen for the control bar (text size, position, close)."
